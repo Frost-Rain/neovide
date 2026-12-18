@@ -720,6 +720,9 @@ fn parse_style(style_map: Value, _info_array: Value) -> Result<Style> {
                 }
                 ("blend", Value::Integer(blend)) => style.blend = blend.as_u64().unwrap() as u8,
 
+                ("dim", Value::Boolean(dim)) => style.dim = dim,
+                ("overline", Value::Boolean(overline)) => style.overline = overline,
+
                 ("underline", Value::Boolean(true)) => {
                     style.underline = Some(UnderlineStyle::Underline)
                 }

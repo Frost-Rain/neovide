@@ -43,6 +43,10 @@ pub struct Style {
     /// Blend level (0-100).
     pub blend: u8,
     pub underline: Option<UnderlineStyle>,
+    /// Half-bright / faint text.
+    pub dim: bool,
+    /// Overlined text.
+    pub overline: bool,
 }
 
 impl Style {
@@ -55,6 +59,8 @@ impl Style {
             strikethrough: false,
             blend: 0,
             underline: None,
+            dim: false,
+            overline: false,
         }
     }
 

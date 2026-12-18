@@ -83,6 +83,14 @@ impl GridRenderer {
 
     pub fn font_names(&self) -> Vec<String> { self.shaper.font_names() }
 
+    fn dim_color(color: Color, dim: bool) -> Color {
+        if dim {
+            color.with_a((color.a() as f32 * 0.5) as u8)
+        } else {
+            color
+        }
+    }
+
     pub fn handle_scale_factor_update(&mut self, scale_factor: f64) {
         self.shaper.update_scale_factor(scale_factor as f32);
         self.update_font_dimensions();
@@ -241,6 +249,28 @@ impl GridRenderer {
             text_drawn = true;
         }
 
+        if style.overline {
+            let stroke_size = self.shaper.stroke_size();
+            let underline_stroke_scale =
+                self.settings.get::<RendererSettings>().underline_stroke_scale;
+            let stroke_width = (stroke_size * underline_stroke_scale).max(1.).round();
+
+            let mut overline_paint = Paint::default();
+            overline_paint.set_anti_alias(false);
+            overline_paint.set_blend_mode(BlendMode::SrcOver);
+            overline_paint
+                .set_color(style.special(&self.default_style.colors).to_color())
+                .set_stroke_width(stroke_width);
+
+            let overline_y = region.min.y + stroke_width / 2.;
+            text_canvas.draw_line(
+                (region.min.x, overline_y),
+                (region.max.x, overline_y),
+                &overline_paint,
+            );
+            text_drawn = true;
+        }
+
         if self.box_char_renderer.draw_glyph(
             text,
             boxchar_canvas,
@@ -267,7 +297,10 @@ impl GridRenderer {
                 let random_color = random_hsv.to_color(255);
                 paint.set_color(random_color);
             } else {
-                paint.set_color(style.foreground(&self.default_style.colors).to_color());
+                paint.set_color(Self::dim_color(
+                    style.foreground(&self.default_style.colors).to_color(),
+                    style.dim,
+                ));
             }
             for word in fragment.words() {
                 let adjustment = PixelVec::new(
